@@ -96,6 +96,7 @@ private:
 	bool _writing_movie = false;
 	bool _in_editor = false;
 	bool _embedded_in_editor = false;
+	bool _hidden_window = false;
 
 	CompositeLogger *_logger = nullptr;
 
@@ -211,6 +212,9 @@ public:
 
 	void set_delta_smoothing(bool p_enabled);
 	bool is_delta_smoothing_enabled() const;
+
+	void set_hidden_window(bool p_enabled) { _hidden_window = p_enabled; }
+	bool get_hidden_window() const { return _hidden_window; }
 
 	virtual Vector<String> get_system_fonts() const { return Vector<String>(); }
 	virtual String get_system_font_path(const String &p_font_name, int p_weight = 400, int p_stretch = 100, bool p_italic = false) const { return String(); }

@@ -587,6 +587,7 @@ void Main::print_help(const char *p_binary) {
 	print_help_option("--position <X>,<Y>", "Request window position.\n");
 	print_help_option("--screen <N>", "Request window screen.\n");
 	print_help_option("--single-window", "Use a single window (no separate subwindows).\n");
+	print_help_option("--hidden-window", "Start with the main window hidden while continuing to render.\n");
 #ifndef XR_DISABLED
 	print_help_option("--xr-mode <mode>", "Select XR (Extended Reality) mode [\"default\", \"off\", \"on\"].\n");
 #endif // XR_DISABLED
@@ -1362,6 +1363,8 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				OS::get_singleton()->print("Missing delta-smoothing argument, aborting.\n");
 				goto error;
 			}
+		} else if (arg == "--hidden-window") {
+			OS::get_singleton()->set_hidden_window(true);
 		} else if (arg == "--single-window") { // force single window
 
 			single_window = true;
@@ -3418,6 +3421,12 @@ Error Main::setup2(bool p_show_boot_logo) {
 
 		Error err;
 		String rendering_driver = OS::get_singleton()->get_current_rendering_driver_name();
+		if (OS::get_singleton()->get_hidden_window()) {
+			window_mode = DisplayServerEnums::WINDOW_MODE_WINDOWED;
+			init_windowed = true;
+			init_maximized = false;
+			init_fullscreen = false;
+		}
 		display_server = DisplayServer::create(display_driver_idx, rendering_driver, window_mode, window_vsync_mode, window_flags, window_position, window_size, init_screen, context, init_embed_parent_window_id, err);
 		if (err != OK || display_server == nullptr) {
 			String last_name = DisplayServer::get_create_function_name(display_driver_idx);
@@ -3507,7 +3516,7 @@ Error Main::setup2(bool p_show_boot_logo) {
 			}
 		}
 #endif
-		if (display_server->has_feature(DisplayServerEnums::FEATURE_SUBWINDOWS)) {
+		if (!OS::get_singleton()->get_hidden_window() && display_server->has_feature(DisplayServerEnums::FEATURE_SUBWINDOWS)) {
 			display_server->show_window(DisplayServerEnums::MAIN_WINDOW_ID);
 		}
 
